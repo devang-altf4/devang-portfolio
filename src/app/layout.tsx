@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cinzel } from "next/font/google";
+import { Chakra_Petch, Syne } from "next/font/google";
 import { profile } from "@/content/site";
 import SmoothScroll from "@/components/SmoothScroll";
 import Nav from "@/components/Nav";
@@ -7,9 +7,20 @@ import Loader from "@/components/Loader";
 import "./globals.css";
 
 /*
- * Cinzel (display) through next/font; Switzer (body) from Fontshare.
+ * Syne (bold geometric display) + Chakra Petch (kinetic tech mono/kickers) via next/font;
+ * Switzer (clean body) via Fontshare.
  */
-const cinzel = Cinzel({ subsets: ["latin"], weight: ["600"], variable: "--font-cinzel" });
+const syne = Syne({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-syne",
+});
+
+const chakra = Chakra_Petch({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-chakra",
+});
 
 const FONTSHARE = "https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap";
 
@@ -19,7 +30,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(profile.site),
   title: `${profile.name} — ${profile.role}`,
   description: DESCRIPTION,
-  openGraph: { title: `${profile.name} — ${profile.role}`, description: DESCRIPTION, url: profile.site, type: "website" },
+  openGraph: {
+    title: `${profile.name} — ${profile.role}`,
+    description: DESCRIPTION,
+    url: profile.site,
+    type: "website",
+  },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: profile.site },
 };
@@ -28,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={cinzel.variable}
+      className={`${syne.variable} ${chakra.variable}`}
       suppressHydrationWarning
     >
       <head>

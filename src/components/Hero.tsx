@@ -7,51 +7,60 @@ import { profile } from "@/content/site";
 import { pageReady } from "./ready";
 
 /**
- * The monolith scene loops behind the name. Its first frame is the intro's
- * last, and the name sits exactly where the opening left it — the opening
- * dissolves into this rather than cutting to it.
+ * Pure Minimalist Hero (EDL-inspired).
  *
- * Phones get a vertical cut of the same loop (monolith centre-frame, name
- * beneath). On a fine pointer, a soft amber light follows the cursor.
+ * Over 85% of the viewport stays completely open to the twilight architectural
+ * pavilion. Dead-centered luminous wordmark + single quiet subtitle + pulsing
+ * `SCROLL DOWN` cue that fades immediately on scroll.
  */
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const lightRef = useRef<HTMLDivElement>(null);
-  const copyRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
+  const tiltRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
 
-  // Footage and supporting copy start when the opening hands over.
   useEffect(() => {
     let cancelled = false;
     pageReady.then(() => {
-      if (cancelled) return;
-      setReady(true);
-      void videoRef.current?.play().catch(() => {});
+      if (!cancelled) setReady(true);
     });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  // The cursor light: transform only, eased toward the pointer each frame.
   useEffect(() => {
-    if (!window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
-    const light = lightRef.current;
-    if (!light) return;
-    const target = { x: window.innerWidth * 0.7, y: window.innerHeight * 0.5 };
-    const pos = { ...target };
+    const onScroll = () => setHasScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Gentle 3D tilt following cursor on desktop fine pointers
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+      return;
+    }
+    const el = tiltRef.current;
+    if (!el) return;
+
+    const target = { nx: 0, ny: 0 };
+    const cur = { nx: 0, ny: 0 };
     let raf = 0;
+
     const onMove = (e: PointerEvent) => {
-      target.x = e.clientX;
-      target.y = e.clientY;
+      target.nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      target.ny = (e.clientY / window.innerHeight - 0.5) * 2;
     };
+
     const tick = () => {
-      pos.x += (target.x - pos.x) * 0.08;
-      pos.y += (target.y - pos.y) * 0.08;
-      light.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`;
+      cur.nx += (target.nx - cur.nx) * 0.06;
+      cur.ny += (target.ny - cur.ny) * 0.06;
+      el.style.transform = `rotateY(${(cur.nx * 7).toFixed(2)}deg) rotateX(${(-cur.ny * 5).toFixed(2)}deg)`;
       raf = requestAnimationFrame(tick);
     };
+
     window.addEventListener("pointermove", onMove, { passive: true });
     raf = requestAnimationFrame(tick);
     return () => {
@@ -60,81 +69,70 @@ export default function Hero() {
     };
   }, []);
 
-  // Leaving: the copy drifts up and dims as the transition takes over.
+  // Smooth scroll dissolve as the camera enters the glass atrium (separate outer ref from `.hero-fade`)
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
-      gsap.to(copyRef.current, {
-        yPercent: -18,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true },
-      });
-    });
+      gsap.fromTo(
+        titleRef.current,
+        { y: 0, scale: 1, opacity: 1 },
+        {
+          y: -48,
+          scale: 0.94,
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "75% top",
+            scrub: true,
+          },
+        }
+      );
+    }, sectionRef);
     return () => ctx.revert();
   }, []);
 
   return (
-    <section ref={sectionRef} id="top" className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-ink">
-      <video
-        ref={videoRef}
-        className="absolute inset-0 h-full w-full object-cover [object-position:74%_50%]"
-        poster="/media/hero-poster.jpg"
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden
+    <section
+      ref={sectionRef}
+      id="top"
+      className="relative z-10 flex h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-6 text-center"
+    >
+      <div
+        ref={titleRef}
+        className="flex flex-col items-center [perspective:1400px]"
       >
-        <source src="/media/hero-loop-mobile.mp4" media="(max-width: 639px)" type="video/mp4" />
-        <source src="/media/hero-loop.mp4" type="video/mp4" />
-      </video>
-
-      {/* Keeps the type legible over the footage: dark from the copy's side. */}
-      <div
-        className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent lg:bg-gradient-to-r lg:from-ink/85 lg:via-ink/25 lg:to-transparent"
-        aria-hidden
-      />
-      <div
-        ref={lightRef}
-        className="pointer-events-none absolute left-0 top-0 hidden h-[44rem] w-[44rem] rounded-full mix-blend-screen [@media(pointer:fine)]:block"
-        style={{ background: "radial-gradient(closest-side, rgba(226,176,124,0.22), rgba(226,176,124,0.06) 55%, transparent)" }}
-        aria-hidden
-      />
-
-      <div ref={copyRef} className="hero-copy relative h-full">
-        <h1 className="display hero-name">{profile.name}</h1>
-
-        <div className={`hero-follow mt-6 max-w-xl ${ready ? "is-ready" : ""}`}>
-          <p className="text-lg text-paper/85 sm:text-xl">
-            {profile.role} building cinematic frontends, real-time voice AI and multi-agent products.
-          </p>
-          <p className="mt-3 flex items-center gap-2 text-sm text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden />
-            {profile.availability} — {profile.location}, {profile.workMode}.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <a href={profile.emailHref} className="btn btn-solid">
-              Email me
-            </a>
-            <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-              Résumé ↗
-            </a>
-            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-              LinkedIn ↗
-            </a>
+        <div
+          className={`hero-fade flex flex-col items-center [transform-style:preserve-3d] ${
+            ready ? "is-ready" : ""
+          }`}
+        >
+          <div
+            ref={tiltRef}
+            className="transition-transform duration-75 ease-out [transform-style:preserve-3d]"
+          >
+            <h1 className="display chrome-text text-[clamp(2.4rem,8vw,6.8rem)]">
+              {profile.name}
+            </h1>
+            <p className="font-tech mt-4 text-[11px] font-medium tracking-[0.3em] text-paper/88 uppercase [text-shadow:0_2px_20px_rgba(5,4,10,0.95)] sm:mt-5 sm:text-xs">
+              {profile.role} <span className="text-amber">·</span> {profile.location}
+            </p>
           </div>
         </div>
       </div>
 
-      <a
-        href="#work-intro"
-        className="absolute bottom-6 right-5 hidden items-center gap-3 text-xs text-muted sm:flex lg:right-[6vw]"
+      {/* Quiet pulsing bottom scroll prompt (fades immediately on scroll) */}
+      <div
+        className={`pointer-events-none absolute bottom-[13svh] left-1/2 -translate-x-1/2 transition-opacity duration-500 ${
+          ready && !hasScrolled ? "opacity-100" : "opacity-0"
+        }`}
       >
-        Scroll
-        <span className="h-10 w-px bg-line" aria-hidden />
-      </a>
+        <span className="font-tech scroll-cue block text-[10px] font-medium tracking-[0.3em] text-amber uppercase sm:text-[11px]">
+          Scroll down
+        </span>
+      </div>
     </section>
   );
 }

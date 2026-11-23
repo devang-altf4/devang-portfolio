@@ -1,47 +1,68 @@
 import { profile } from "@/content/site";
 
 /**
- * The close. The monolith returns, lit, on the right — the page ends on the
- * image it opened with — and the ways to reach Devang sit on the dark left.
+ * Quiet Floating Contact Finale (EDL `SAY HELLO` aesthetic).
+ *
+ * Sits cleanly in the lower third over the unobstructed twilight infinity
+ * reflection pool horizon — zero card walls, zero cluttered footer bars.
  */
 export default function Contact() {
   return (
-    <section id="contact" className="relative flex min-h-[100svh] w-full flex-col overflow-hidden bg-ink">
-      <div
-        className="absolute inset-0 bg-cover [background-position:78%_50%] opacity-70"
-        style={{ backgroundImage: "url(/media/og-background.jpg)" }}
-        aria-hidden
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/60 lg:bg-gradient-to-r lg:from-ink lg:via-ink/70 lg:to-transparent" aria-hidden />
+    <section
+      id="contact"
+      aria-label="Contact"
+      className="relative z-10 flex h-[100svh] w-full flex-col items-center justify-end px-6 pb-[13svh] text-center"
+    >
+      <div className="flex flex-col items-center">
+        <h2 className="display chrome-text text-[clamp(1.65rem,4.2vw,2.6rem)] tracking-[0.32em]">
+          Say Hello
+        </h2>
 
-      <div className="relative flex flex-1 flex-col justify-center px-5 py-28 sm:px-10 lg:px-[6vw]">
-        <p className="eyebrow text-amber">Contact</p>
-        <h2 className="display mt-4 max-w-3xl text-[calc(clamp(3rem,8vw,7.5rem)*var(--ds))]">Let&apos;s build what&apos;s next.</h2>
-        <p className="mt-6 flex items-center gap-2 text-paper/75">
-          <span className="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden />
-          {profile.availability} — {profile.location}, {profile.workMode}.
-        </p>
+        <a
+          href={profile.emailHref}
+          className="mt-4 text-xs tracking-[0.2em] text-paper/90 uppercase transition-colors hover:text-amber sm:text-[13px]"
+        >
+          {profile.email}
+        </a>
 
-        <div className="mt-10 flex flex-wrap gap-3">
-          <a href={profile.emailHref} className="btn btn-solid">
-            {profile.email}
+        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] tracking-[0.22em] text-muted uppercase">
+          <a
+            href={profile.resume}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-amber"
+          >
+            Résumé
           </a>
-          <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-            Résumé ↗
+          <span aria-hidden className="text-purple/60">·</span>
+          <a
+            href={profile.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-amber"
+          >
+            LinkedIn
           </a>
-          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-            LinkedIn ↗
-          </a>
-          <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-            GitHub ↗
+          <span aria-hidden className="text-purple/60">·</span>
+          <a
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-amber"
+          >
+            GitHub
           </a>
         </div>
-      </div>
 
-      <footer className="relative flex flex-col gap-2 border-t border-line px-5 py-6 text-sm text-muted sm:flex-row sm:justify-between sm:px-10 lg:px-[6vw]">
-        <span>© {new Date().getFullYear()} {profile.name}</span>
-        <span>{profile.role}, Mumbai</span>
-      </footer>
+        <a
+          href={profile.whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="pill-cta mt-7"
+        >
+          Start a conversation
+        </a>
+      </div>
     </section>
   );
 }

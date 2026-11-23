@@ -1,8 +1,6 @@
 /**
  * Every word and link on the site lives here, in the order the page shows it.
- * Order is Devang's call: STARZ, the calling agent, the frontend work, Readora.
- * No invented metrics — interface numbers in screenshots are what the product
- * shows, never claims about Devang.
+ * No invented metrics — only real product behavior, links, and captures.
  */
 
 export const profile = {
@@ -39,17 +37,25 @@ export interface CaseStep {
   redactions?: Redaction[];
 }
 
+export interface CaseHighlight {
+  label: string;
+  detail: string;
+}
+
 export interface CaseStudy {
-  id: "starz" | "calling";
+  id: "starz" | "kandy" | "calling";
   index: string;
   name: string;
   kicker: string;
   summary: string;
-  /** One extra line under the summary (STARZ names its three agents). */
+  /** Thumbnail image shown directly on the Selected Work slab. */
+  thumb: string;
+  /** One extra line under the summary. */
   extra?: string;
+  /** Optional concise system breakdown shown inside the detail modal. */
+  highlights?: CaseHighlight[];
   stack: string[];
   links: { label: string; href: string }[];
-  /** The deck shows at most two of these: the first is the hero shot. */
   steps: CaseStep[];
 }
 
@@ -61,26 +67,30 @@ export const caseStudies: CaseStudy[] = [
     kicker: "Flagship · multi-agent growth platform",
     summary:
       "Three coordinated AI agents that rank a business on Google, build its landing pages and answer its customers — from one app.",
-    extra: "AI Rank, AI Pages and AI Chats. I built the mobile client and shipped it to Google Play.",
-    stack: ["Next.js", "Python", "FastAPI", "Meta Graph API", "Tailwind CSS"],
+    thumb: "/assets/starz-ai-rank.png",
+    extra: "AI Rank, AI Pages and AI Chats. Built the mobile client and shipped it to Google Play.",
+    stack: ["React Native", "Next.js", "Python", "FastAPI", "Meta Graph API", "Tailwind CSS"],
     links: [
-      { label: "Google Play", href: "https://play.google.com/store/apps/details?id=com.starz.android" },
-      { label: "CRM portal", href: "https://crm.starz.vip" },
+      {
+        label: "Google Play App",
+        href: "https://play.google.com/store/apps/details?id=com.starz.android",
+      },
+      { label: "CRM Portal", href: "https://crm.starz.vip" },
     ],
     steps: [
-      {
-        title: "Three agents, one app",
-        body: "Built the mobile client and shipped it to Google Play, with every agent reporting into one shared workspace.",
-        image: "/assets/starz-app-overview.jpg",
-        alt: "STARZ mobile app showing its AI agents",
-        aspect: "9/20",
-      },
       {
         title: "Local search, audited",
         body: "Scores Google Business Profile health, tracks local visibility and generates the keyword changes that move a listing up the map pack.",
         image: "/assets/starz-ai-rank.png",
         alt: "STARZ AI Rank dashboard with profile score and keyword audit",
         aspect: "1920/1363",
+      },
+      {
+        title: "Three agents, one mobile app",
+        body: "Built the mobile client and shipped it to Google Play, with every agent reporting into one shared workspace.",
+        image: "/assets/starz-app-overview.jpg",
+        alt: "STARZ mobile app showing its AI agents",
+        aspect: "9/20",
       },
       {
         title: "Landing pages, generated",
@@ -100,15 +110,73 @@ export const caseStudies: CaseStudy[] = [
     ],
   },
   {
-    id: "calling",
+    id: "kandy",
     index: "02",
+    name: "Kandy Cars CRM",
+    kicker: "Automotive CRM · WhatsApp AI & delivery pipeline",
+    summary:
+      "End-to-end enquiry-to-handover system for a UAE showroom: instant WhatsApp car welcome, Hot/Warm/Cold auto-scoring, round-robin executive alerts with a 15-minute SLA timer, multilingual AI test-drive booking, and a 5-step post-sale delivery board.",
+    thumb: "/media/work/kandy-cars.jpg",
+    extra:
+      "9-step automated pipeline from kandycars.vercel.app enquiry -> WhatsApp AI assistant (English, Hindi & Hinglish) -> Day 1 & Day 3 reminders -> Sales & Delivery teams.",
+    highlights: [
+      {
+        label: "Auto-Scoring & 15m SLA",
+        detail:
+          "Hot (in-stock or AED 150k+), Warm (model or AED 40k–149k), Cold (open search). Round-robin assignment starts a 15-min callback timer that escalates to the manager if missed.",
+      },
+      {
+        label: "WhatsApp AI Assistant",
+        detail:
+          "Answers showroom, stock & finance queries in English, Hindi or Hinglish, books 30-min Sat–Thu test drives automatically, hands price/discount questions to sales, and steps back when a human replies.",
+      },
+      {
+        label: "Automated Follow-Ups",
+        detail:
+          "Sends Day 1 evening and Day 3 nudges if a buyer goes quiet and stops the instant they reply; rate-limit & misuse guards auto-escalate to sales.",
+      },
+      {
+        label: "5-Step Delivery Handover",
+        detail:
+          "Dragging a lead to Sold opens a delivery tracker across Delivery Coordinator, Finance & Insurance, and Workshop/PDI (deposit/Emirates ID → finance → PDI → plates → handover).",
+      },
+    ],
+    stack: ["Next.js", "TypeScript", "WhatsApp API", "AI Assistant", "Pipeline CRM", "Tailwind CSS"],
+    links: [
+      { label: "Live Website", href: "https://kandycars.vercel.app" },
+      { label: "CRM Portal", href: "https://kandy-cars-crm.vercel.app" },
+    ],
+    steps: [
+      {
+        title: "Showroom website & instant enquiry",
+        body: "Buyers browse American muscle stock in Sharjah, pick a vehicle or request a model with their AED budget, and immediately receive a WhatsApp message with the car photo and details.",
+        image: "/media/work/kandy-cars.jpg",
+        alt: "Kandy Cars UAE showroom website",
+        aspect: "1280/800",
+      },
+      {
+        title: "One board: Pipeline, SLA & Delivery",
+        body: "Every enquiry lands on the CRM board scored Hot, Warm, or Cold, assigns a sales executive with a 15-minute call-back timer, tracks New → Sold, and launches a 5-step delivery checklist upon sale.",
+        image: "/media/work/kandy-crm.jpg",
+        alt: "Kandy Cars CRM board sign-in and workflow overview",
+        aspect: "1280/800",
+      },
+    ],
+  },
+  {
+    id: "calling",
+    index: "03",
     name: "AI Calling Agent",
     kicker: "Real-time voice AI",
     summary:
       "An outbound voice agent that calls leads, learns what their business needs and books a strategy call — and you can talk to it live.",
+    thumb: "/assets/ai-calling-agent-live.webp",
     stack: ["FastAPI", "Python", "Twilio", "Pipecat", "Gemini Live", "WebSockets"],
     links: [
-      { label: "Talk to it live", href: "https://callingagent-czbzdkg7eccub6d9.centralindia-01.azurewebsites.net/" },
+      {
+        label: "Talk to it live",
+        href: "https://callingagent-czbzdkg7eccub6d9.centralindia-01.azurewebsites.net/",
+      },
     ],
     steps: [
       {
@@ -140,40 +208,39 @@ export interface FrontendWork {
   id: string;
   index: string;
   name: string;
+  kicker?: string;
   line: string;
   url: string;
-  preview: string;
+  /** Optional live looping mp4 preview; falls back cleanly to poster image when omitted. */
+  preview?: string;
   poster: string;
-  /** Works that answer the same brief; shown with a shared note. */
-  pair?: "vvgp";
 }
 
-/** Devang's order: 1, 2, 5, 6, 3, 4 of the list he gave. */
 export const frontendWork: FrontendWork[] = [
   {
-    id: "vvgp-scroll",
+    id: "solenne-3d",
     index: "01",
-    name: "VVGP — scroll concept",
-    line: "A Miami brand advisory studio. Concept one: the story plays out as you scroll.",
-    url: "https://scrolly-alpha.vercel.app/",
-    preview: "/media/work/vvgp-scroll.mp4",
-    poster: "/media/work/vvgp-scroll.jpg",
-    pair: "vvgp",
+    name: "The Solenne 3D",
+    kicker: "Interactive 3D Real Estate",
+    line: "An interactive 3D waterfront high-rise explorer for Brickell Bay, Miami — hover and scroll across 40 floors to inspect residences live.",
+    url: "https://realestate-3d.vercel.app/",
+    poster: "/media/work/realestate-3d.jpg",
   },
   {
-    id: "vvgp-loop",
+    id: "vvgp",
     index: "02",
-    name: "VVGP — loop concept",
-    line: "The same brief, answered differently: a looping film behind an editorial layout.",
+    name: "VVGP",
+    kicker: "Editorial Frontend",
+    line: "A Miami brand advisory studio framed around a looping architectural film and clean editorial typography.",
     url: "https://sample2-ruddy.vercel.app/",
     preview: "/media/work/vvgp-loop.mp4",
     poster: "/media/work/vvgp-loop.jpg",
-    pair: "vvgp",
   },
   {
     id: "bellavierre",
     index: "03",
     name: "Bellavierre",
+    kicker: "Luxury Real Estate",
     line: "A Dubai property team for overseas investors, sold on the view.",
     url: "https://bellavierre-demo.vercel.app/",
     preview: "/media/work/bellavierre.mp4",
@@ -183,6 +250,7 @@ export const frontendWork: FrontendWork[] = [
     id: "altimate",
     index: "04",
     name: "Altimate",
+    kicker: "Luxury Interiors",
     line: "Luxury interior design and fit-out for villas across Dubai.",
     url: "https://altimate-demo.vercel.app/",
     preview: "/media/work/altimate.mp4",
@@ -192,6 +260,7 @@ export const frontendWork: FrontendWork[] = [
     id: "moki",
     index: "05",
     name: "Moki Systems",
+    kicker: "AI Studio · Scroll Motion",
     line: "An AI automation studio, with scroll-driven visuals and a built-in Gemini assistant.",
     url: "https://www.mokisystems.us/",
     preview: "/media/work/moki.mp4",
@@ -201,6 +270,7 @@ export const frontendWork: FrontendWork[] = [
     id: "dayaar",
     index: "06",
     name: "Dayaar Real Estate",
+    kicker: "Interactive Market Data",
     line: "A Mumbai property consultancy with interactive market data across six zones.",
     url: "https://dayaarrealestate.com/",
     preview: "/media/work/dayaar.mp4",
@@ -217,7 +287,6 @@ export const readora = {
   repo: "https://github.com/devang-altf4/Readora",
 } as const;
 
-/** The four things Devang builds, each with its Flow loop (`/media/flow/<video>`). */
 export interface Capability {
   word: string;
   title: string;
@@ -257,7 +326,6 @@ export const capabilities: Capability[] = [
   },
 ];
 
-/** Lines for the kinetic type bands. */
 export const marquee = {
   craft: ["Cinematic frontends", "Voice AI", "Multi-agent systems", "Mobile apps"],
   self: ["Devang Gupta", "Software Engineer", "Mumbai", "Available now"],

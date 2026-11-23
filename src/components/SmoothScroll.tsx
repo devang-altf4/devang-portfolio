@@ -38,11 +38,25 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    // Route in-page hash anchor clicks through Lenis so scrolling never fights it.
+    const onAnchorClick = (e: MouseEvent) => {
+      const target = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (!target) return;
+      const hash = target.getAttribute("href");
+      if (!hash || hash.length <= 1) return;
+      const dest = document.querySelector(hash);
+      if (!dest) return;
+      e.preventDefault();
+      lenis.scrollTo(dest as HTMLElement, { duration: 1.05 });
+    };
+    document.addEventListener("click", onAnchorClick);
+
     // Media decoding late changes section heights; pins must re-measure.
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener("load", refresh);
 
     return () => {
+      document.removeEventListener("click", onAnchorClick);
       window.removeEventListener("load", refresh);
       gsap.ticker.remove(tick);
       lenis.destroy();
