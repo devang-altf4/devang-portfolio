@@ -1,65 +1,77 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 let instance: Lenis | null = null;
 
-/**
- * The live smooth scroller, or null (reduced motion, not yet mounted).
- * Anything that moves the page programmatically — snapping, anchors — must go
- * through it: scrolling the window directly fights Lenis's own target and
- * overshoots.
- */
 export function getLenis() {
   return instance;
 }
 
-/**
- * Lenis smooth scrolling, driven by GSAP's ticker so there is one animation
- * loop, feeding ScrollTrigger on every scroll. Off under reduced motion — the
- * browser's own scrolling is the accessible default.
- */
-export default function SmoothScroll({ children }: { children: React.ReactNode }) {
+export function scrollToHash() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!target) return;
+
+  if (instance) {
+    instance.resize();
+    instance.scrollTo(target, { immediate: true });
+  } else {
+    target.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+  ScrollTrigger.update();
+}
+
+export default function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-    instance = lenis;
-    lenis.on("scroll", ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let lenis: Lenis | null = null;
+    const tick = (time: number) => lenis?.raf(time * 1000);
+    const sync = () => {
+      if (preference.matches) {
+        lenis?.destroy();
+        lenis = instance = null;
+      } else if (!lenis) {
+        lenis = new Lenis({
+          duration: 1.05,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+        });
+        lenis.on("scroll", ScrollTrigger.update);
+        instance = lenis;
+      }
+    };
+    sync();
+    preference.addEventListener("change", sync);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    // Route in-page hash anchor clicks through Lenis so scrolling never fights it.
-    const onAnchorClick = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
-      if (!target) return;
-      const hash = target.getAttribute("href");
-      if (!hash || hash.length <= 1) return;
-      const dest = document.querySelector(hash);
-      if (!dest) return;
-      e.preventDefault();
-      lenis.scrollTo(dest as HTMLElement, { duration: 1.05 });
+    const onAnchorClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as Element | null)?.closest<HTMLAnchorElement>("a[href]");
+      if (!anchor || anchor.target || anchor.hasAttribute("download")) return;
+      const url = new URL(anchor.href);
+      if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
+      if (!document.getElementById(url.hash.slice(1))) return;
+      event.preventDefault();
+      if (url.href !== location.href) history.pushState(null, "", url);
+      ScrollTrigger.refresh();
+      scrollToHash();
     };
-    document.addEventListener("click", onAnchorClick);
+    document.addEventListener("click", onAnchorClick, true);
 
-    // Media decoding late changes section heights; pins must re-measure.
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener("load", refresh);
-
     return () => {
-      document.removeEventListener("click", onAnchorClick);
+      document.removeEventListener("click", onAnchorClick, true);
       window.removeEventListener("load", refresh);
+      preference.removeEventListener("change", sync);
       gsap.ticker.remove(tick);
-      lenis.destroy();
+      lenis?.destroy();
       instance = null;
     };
   }, []);

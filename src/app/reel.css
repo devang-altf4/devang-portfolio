@@ -1,0 +1,222 @@
+/*
+ * "How I build" — the scroll-played film (Reel.tsx). The stage is pinned and
+ * every scene shares one area under the captions; GSAP owns all motion, so
+ * scenes after the first start hidden here and are revealed by the timeline.
+ */
+.reel { position: relative; background: var(--color-ink); }
+.reel-stage {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+}
+/* Fills the pinned stage and carries the backdrop, so the whole frame turns. */
+.reel-turn {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: radial-gradient(ellipse 60% 55% at 50% 62%, #1d1540 0, #0c0918 48%, var(--color-ink) 82%);
+}
+.reel-turn::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 39px, #ac8dfd08 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 39px, #ac8dfd08 39px 40px);
+  mask-image: radial-gradient(ellipse 55% 60% at 50% 60%, #000 25%, transparent 78%);
+}
+.reel-label {
+  position: absolute;
+  top: calc(var(--nav-height) + 1.6rem);
+  left: var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--color-volt);
+}
+
+/* Captions: all in one cell at the top; one shows at a time. */
+.reel-captions {
+  position: absolute;
+  top: calc(var(--nav-height) + 8svh);
+  inset-inline: var(--gutter);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.reel-caption {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-size: clamp(2.1rem, 5vw, 4.9rem);
+}
+.reel-w {
+  display: inline-block;
+  overflow: clip;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  vertical-align: top;
+}
+.reel-w + .reel-w { margin-left: 0.24em; }
+.reel-w > span { display: inline-block; }
+.reel-handoff {
+  position: absolute;
+  inset: var(--nav-height) var(--gutter) 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.reel-handoff .reel-caption { font-size: clamp(2.6rem, 7vw, 6.6rem); }
+
+/* Every scene fills the same area under the captions. */
+.reel-scene {
+  position: absolute;
+  inset: calc(var(--nav-height) + 8svh + clamp(3.4rem, 7vw, 6.6rem)) var(--gutter) 5svh;
+  display: grid;
+  place-items: center;
+}
+.reel-scene:not(.reel-bulb) { visibility: hidden; opacity: 0; }
+
+/* 1 · bulb */
+.reel-bulb svg { position: relative; width: auto; height: min(42svh, 15rem); overflow: visible; }
+.reel-bulb path, .reel-ray { stroke: #8d80b4; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.reel-ray { stroke: var(--color-volt); stroke-dasharray: 14; stroke-dashoffset: 14; }
+.reel-bulb-fill { fill: #facc15; fill-opacity: 0.2; stroke: none; opacity: 0; }
+.reel-bulb-glow {
+  position: absolute;
+  width: min(60svh, 28rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #facc1555, #facc1514 42%, transparent 68%);
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+/* 2 · devices */
+.reel-devices > * { grid-area: 1 / 1; }
+.reel-phone {
+  position: relative;
+  z-index: 2;
+  height: min(100%, 33rem);
+  aspect-ratio: 9 / 19.5;
+  padding: 0.5rem;
+  border: 1px solid #ffffff2a;
+  border-radius: 2.1rem;
+  background: #0c0916;
+  box-shadow: 0 40px 90px #000a, 0 0 0 6px #15102a;
+  overflow: hidden;
+}
+.reel-skeleton { display: flex; flex-direction: column; gap: 0.55rem; padding: 1.2rem 0.75rem; }
+.reel-sk { display: block; height: 0.7rem; border-radius: 6px; background: #2b2545; transform-origin: left; }
+.reel-sk-bar { height: 1.15rem; width: 55%; }
+.reel-sk-hero { height: 7.5rem; border-radius: 12px; background: #251f3d; }
+.reel-sk-short { width: 62%; }
+.reel-sk-cta { height: 2.1rem; width: 72%; border-radius: 999px; background: #3b3266; margin-top: 0.4rem; }
+.reel-screen {
+  position: absolute;
+  inset: 0.5rem;
+  width: calc(100% - 1rem);
+  height: calc(100% - 1rem);
+  border-radius: 1.65rem;
+  object-fit: cover;
+  object-position: top;
+}
+.reel-card {
+  position: relative;
+  z-index: 1;
+  width: min(29rem, 40vw);
+  aspect-ratio: 16 / 10.6;
+  margin: 0;
+  border: 1px solid #ffffff22;
+  border-radius: 14px;
+  background: #0c0916;
+  box-shadow: 0 30px 80px #000b;
+  overflow: hidden;
+  opacity: 0;
+}
+.reel-card-bar { display: flex; gap: 0.32rem; align-items: center; height: 1.5rem; padding-inline: 0.7rem; background: #15102a; }
+.reel-card-bar i { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #3b3266; }
+.reel-card img { width: 100%; height: calc(100% - 1.5rem); object-fit: cover; object-position: top; display: block; }
+
+/* 3 · nodes */
+.reel-track { position: relative; display: flex; align-items: center; }
+.reel-node-wrap { display: flex; align-items: center; }
+.reel-node {
+  padding: 0.95rem 1.3rem;
+  border: 1px solid #3b3266;
+  border-radius: 999px;
+  background: #0c0916;
+  color: var(--color-paper);
+  font-size: clamp(0.72rem, 1.1vw, 0.92rem);
+  white-space: nowrap;
+}
+.reel-link { position: relative; display: block; width: clamp(2.2rem, 7vw, 6.5rem); height: 2px; background: #2f2850; }
+.reel-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-volt);
+  box-shadow: 0 0 12px #facc15;
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+.reel-spark {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--t, 0) * 100%);
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: #fffbe0;
+  box-shadow: 0 0 18px 6px #facc15aa;
+  opacity: 0;
+}
+
+/* 4 · steps */
+.reel-steps-inner { position: relative; padding-left: 2.6rem; }
+.reel-steps ol { display: grid; gap: 0.15rem; margin: 0; padding: 0; list-style: none; }
+.reel-rail {
+  position: absolute;
+  left: 0.42rem;
+  top: 0.6em;
+  bottom: 0.6em;
+  width: 2px;
+  background: linear-gradient(#facc15, #facc1544);
+  transform-origin: top;
+}
+.reel-step { position: relative; display: flex; align-items: center; }
+.reel-dot {
+  position: absolute;
+  left: -2.6rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: var(--color-volt);
+  box-shadow: 0 0 14px #facc15;
+}
+.reel-step-mask { display: inline-block; overflow: clip; padding-bottom: 0.1em; }
+.reel-step-word { display: inline-block; font-size: clamp(2.7rem, 7.4vw, 6.6rem); line-height: 0.96; }
+
+@media (max-width: 640px) {
+  .reel-captions { top: calc(var(--nav-height) + 4.4rem); }
+  .reel-caption { font-size: clamp(1.9rem, 9vw, 2.8rem); }
+  .reel-scene { inset: calc(var(--nav-height) + 4.4rem + 6.4rem) var(--gutter) 5svh; }
+  .reel-card { width: 66vw; }
+  .reel-track, .reel-node-wrap { flex-direction: column; }
+  .reel-link { width: 2px; height: 2.1rem; }
+  .reel-link::after { transform: scaleY(var(--p, 0)); transform-origin: top; }
+  .reel-spark { left: 50%; top: calc(var(--t, 0) * 100%); margin: -7px 0 0 -7px; }
+}
+
+/* Reduced motion: the film as a plain sequence, everything shown. */
+.reel.is-still .reel-stage { height: auto; }
+.reel.is-still .reel-turn { position: static; display: grid; gap: 3rem; padding: calc(var(--nav-height) + 2rem) var(--gutter) 5rem; }
+.reel.is-still .reel-label, .reel.is-still .reel-captions, .reel.is-still .reel-handoff, .reel.is-still .reel-scene { position: static; inset: auto; }
+.reel.is-still .reel-captions { display: grid; gap: 0.6rem; }
+.reel.is-still .reel-caption { grid-area: auto; }
+.reel.is-still .reel-scene, .reel.is-still .reel-card { visibility: visible; opacity: 1; }
+.reel.is-still .reel-bulb { display: none; }
+.reel.is-still .reel-skeleton { display: none; }
+.reel.is-still .reel-link::after { transform: none; }

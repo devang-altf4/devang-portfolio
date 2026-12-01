@@ -6,7 +6,6 @@
 export const profile = {
   name: "Devang Gupta",
   role: "Software Engineer",
-  thesis: "I build things that do things.",
   location: "Mumbai, India",
   availability: "Available now",
   workMode: "open to remote or on-site",
@@ -48,11 +47,11 @@ export interface CaseStudy {
   name: string;
   kicker: string;
   summary: string;
-  /** Thumbnail image shown directly on the Selected Work slab. */
+  /** Project preview image. */
   thumb: string;
   /** One extra line under the summary. */
   extra?: string;
-  /** Optional concise system breakdown shown inside the detail modal. */
+  /** Optional system highlights for the release changelog. */
   highlights?: CaseHighlight[];
   stack: string[];
   links: { label: string; href: string }[];
@@ -72,7 +71,7 @@ export const caseStudies: CaseStudy[] = [
     stack: ["React Native", "Next.js", "Python", "FastAPI", "Meta Graph API", "Tailwind CSS"],
     links: [
       {
-        label: "Google Play App",
+        label: "Google Play",
         href: "https://play.google.com/store/apps/details?id=com.starz.android",
       },
       { label: "CRM Portal", href: "https://crm.starz.vip" },
@@ -143,7 +142,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     stack: ["Next.js", "TypeScript", "WhatsApp API", "AI Assistant", "Pipeline CRM", "Tailwind CSS"],
     links: [
-      { label: "Live Website", href: "https://kandycars.vercel.app" },
+      { label: "Live site", href: "https://kandycars.vercel.app" },
       { label: "CRM Portal", href: "https://kandy-cars-crm.vercel.app" },
     ],
     steps: [
@@ -174,7 +173,7 @@ export const caseStudies: CaseStudy[] = [
     stack: ["FastAPI", "Python", "Twilio", "Pipecat", "Gemini Live", "WebSockets"],
     links: [
       {
-        label: "Talk to it live",
+        label: "Demo",
         href: "https://callingagent-czbzdkg7eccub6d9.centralindia-01.azurewebsites.net/",
       },
     ],
@@ -218,13 +217,14 @@ export interface FrontendWork {
 
 export const frontendWork: FrontendWork[] = [
   {
-    id: "solenne-3d",
+    id: "brickell",
     index: "01",
-    name: "The Solenne 3D",
-    kicker: "Interactive 3D Real Estate",
-    line: "An interactive 3D waterfront high-rise explorer for Brickell Bay, Miami — hover and scroll across 40 floors to inspect residences live.",
-    url: "https://realestate-3d.vercel.app/",
-    poster: "/media/work/realestate-3d.jpg",
+    name: "Brickell Arch",
+    kicker: "Interactive Real Estate",
+    line: "1395 Brickell Avenue, Miami — choose a floor and the tower answers, residence by residence.",
+    url: "https://brickell-arch.vercel.app/",
+    preview: "/media/work/brickell.mp4",
+    poster: "/media/work/brickell.jpg",
   },
   {
     id: "vvgp",
@@ -276,6 +276,16 @@ export const frontendWork: FrontendWork[] = [
     preview: "/media/work/dayaar.mp4",
     poster: "/media/work/dayaar.jpg",
   },
+  {
+    id: "marie-chavez",
+    index: "07",
+    name: "Marie C. Chavez Law",
+    kicker: "Cinematic Law Firm",
+    line: "A bilingual immigration attorney's site that walks you from the courthouse steps to a first conversation.",
+    url: "https://marie-chavez-law-demo.vercel.app/",
+    preview: "/media/work/marie-chavez.mp4",
+    poster: "/media/work/marie-chavez.jpg",
+  },
 ];
 
 export const readora = {
@@ -283,51 +293,204 @@ export const readora = {
   summary:
     "An offline-first mobile e-reader: local document parsing, SQLite storage and gestural reading, with no network in the loop.",
   stack: ["React Native", "Expo", "TypeScript", "Zustand", "SQLite", "FastAPI", "PyMuPDF"],
-  video: "/assets/readora-preview.mp4",
+  highlights: ["Offline document parsing", "Local SQLite library", "Gesture-driven reading"],
+  video: "/media/work/readora.mp4",
   repo: "https://github.com/devang-altf4/Readora",
 } as const;
 
-export interface Capability {
-  word: string;
-  title: string;
-  body: string;
-  tools: string[];
-  video: "orbit" | "ai-core" | "waveform" | "windows";
+
+export const copy = {
+  description: "Devang Gupta, software engineer in Mumbai. AI agents, real-time voice, mobile apps and the web.",
+  nav: { label: "Primary navigation", pipeline: "Pipeline", log: "Log", contact: "Contact", resume: "Résumé ↗" },
+  location: { city: "Mumbai", timezone: "Asia/Kolkata", timeLabel: "Local time in Mumbai" },
+  hero: {
+    heading: "Devang Gupta",
+    status: "AVAILABLE NOW · MUMBAI",
+    /** Real numbers from the résumé; nothing here is invented. */
+    proof: [
+      { value: "1", label: "app shipped to the Google Play Store" },
+      { value: "<600 ms", label: "voice-agent response, down from 3.8 s" },
+      { value: "Jun ’26", label: "Employee of the Month, STARZ AI" },
+    ],
+    proofLabel: "Highlights",
+    lead: "Software engineer. I ship AI agents, real-time voice, mobile apps and the web — remote or on‑site.",
+    action: "Hire me →",
+    scroll: "SCROLL TO FOLLOW THE CURRENT ↓",
+    loading: "Initializing pipeline",
+    terminal: ["$ git push origin main", "✓ build passed", "✓ deployed devangbuilds.me"],
+  },
+  /** The scroll-played film between the hero and the pipeline. */
+  reel: {
+    label: "How I build",
+    idea: "Got an *idea?*",
+    wireframe: "First, a rough *wireframe.*",
+    designed: "Every screen, *fully designed.*",
+    wired: "Wired up, *end to end.*",
+    nodes: ["App", "API", "AI agent", "Database"],
+    steps: ["Idea.", "Design.", "Build.", "Ship."],
+    handoff: "Here's what I've *shipped.*",
+  },
+  pipeline: {
+    heading: "Follow the *current.*",
+    subheading: "Four modules. Every one shipped.",
+    open: "Open module →",
+    modulesLabel: "Pipeline modules",
+    projects: "Projects",
+  },
+  work: {
+    back: "← Back to the pipeline",
+    next: "Next module →",
+    liveSite: "Live site",
+    source: "Source",
+    mobileKicker: "Mobile · offline reading",
+    starzMobileKicker: "Mobile · AI business toolkit",
+    starzMobileHighlights: ["Built the mobile client and shipped it to Google Play.", "AI Rank, AI Pages and AI Chats report into one shared workspace."],
+    footage: "Readora reading and library preview",
+    shipped: "SHIPPED",
+    live: "LIVE",
+    changelog: "changelog",
+    dependencies: "dependencies:",
+    browser: "Website preview",
+  },
+  career: {
+    heading: "git log --career",
+    head: "HEAD -> main · open to work",
+    employeeTag: "tag: employee-of-the-month",
+    hackathonTag: "tag: techvanza-2nd",
+  },
+  contact: {
+    heading: "Ready to ship something *together?*",
+    deploy: "DEPLOY",
+    hold: "Press and hold",
+    touch: "Tap to deploy",
+    deployed: "✓ Deployed. Pick a channel:",
+    whatsapp: "WhatsApp",
+    email: "Email",
+    resume: "Résumé",
+    linkedin: "LinkedIn",
+    github: "GitHub",
+    status: "build passing · available now",
+    workMode: "remote or on-site",
+  },
+} as const;
+
+export const anchors = { top: "#top", pipeline: "#pipeline", log: "#log", contact: "#contact" } as const;
+
+export const routes = {
+  top: `/${anchors.top}`,
+  pipeline: `/${anchors.pipeline}`,
+  log: `/${anchors.log}`,
+  contact: `/${anchors.contact}`,
+  work: (slug: string) => `/work/${slug}`,
+  module: (slug: ModuleSlug) => `/${anchors.pipeline}?m=${slug}`,
+} as const;
+export const media = {
+  portrait: { webp: "/media/devang-cutout.webp", png: "/media/devang-cutout.png", alt: profile.name },
+  readoraPoster: "/media/readora-poster.jpg",
+} as const;
+
+export type ModuleSlug = "ai" | "voice" | "frontend" | "mobile";
+export type ModuleProject =
+  | { kind: "case"; data: CaseStudy }
+  | { kind: "frontend"; data: FrontendWork }
+  | { kind: "readora"; data: typeof readora }
+  | { kind: "starz-mobile"; data: CaseStudy };
+
+export interface Module {
+  slug: ModuleSlug;
+  label: string;
+  color: string;
+  tagline: string;
+  bullets: string[];
+  intro: string;
+  projects: ModuleProject[];
 }
 
-export const capabilities: Capability[] = [
+function getCase(id: CaseStudy["id"]): CaseStudy {
+  const study = caseStudies.find((project) => project.id === id);
+  if (!study) throw new Error(`Missing case study: ${id}`);
+  return study;
+}
+
+const starz = getCase("starz");
+
+export const modules: Module[] = [
   {
-    word: "Mobile",
-    title: "Apps that ship to real phones.",
-    body: "Built the STARZ mobile client and shipped it to Google Play. Built Readora, an offline-first reader, in React Native.",
-    tools: ["React Native", "Expo", "TypeScript", "SQLite"],
-    video: "orbit",
+    slug: "ai",
+    label: "AI Products",
+    color: "#facc15",
+    tagline: "From first enquiry to handover",
+    bullets: ["Multi-agent business tools", "Google Business Profile audits", "Landing-page generation", "WhatsApp lead scoring and test-drive booking"],
+    intro: "Two systems that take work off a team’s plate, from growing a business on Google to getting a buyer into the showroom.",
+    projects: [{ kind: "case", data: starz }, { kind: "case", data: getCase("kandy") }],
   },
   {
-    word: "Agents",
-    title: "AI that does the work.",
-    body: "STARZ runs three coordinated agents that rank a business on Google, build its landing pages and answer its customers.",
-    tools: ["Python", "FastAPI", "LLMs", "Meta Graph API"],
-    video: "ai-core",
+    slug: "voice",
+    label: "Voice AI",
+    color: "#a78bfa",
+    tagline: "Real time, real calls",
+    bullets: ["Twilio, Pipecat and Gemini Live", "Hinglish conversation", "VAD interruption handling", "CSV lead queues", "WhatsApp follow-ups"],
+    intro: "A live calling agent that can hold a Hinglish conversation, handle interruptions and book the next call.",
+    projects: [{ kind: "case", data: getCase("calling") }],
   },
   {
-    word: "Voice",
-    title: "AI that picks up the phone.",
-    body: "A real-time calling agent that talks to leads in natural Hinglish and books the meeting, streamed full-duplex end to end.",
-    tools: ["Twilio", "Pipecat", "Gemini Live", "WebSockets"],
-    video: "waveform",
+    slug: "frontend",
+    label: "Frontend",
+    color: "#22d3ee",
+    tagline: "Places you can explore",
+    bullets: ["3D real estate exploration", "Scroll-driven motion", "Editorial typography and film", "Interactive property data", "Bilingual experiences"],
+    intro: "Seven websites across real estate, design, automation and law, with motion and interaction shaped around each subject.",
+    projects: frontendWork.map((data) => ({ kind: "frontend", data })),
   },
   {
-    word: "Frontend",
-    title: "Websites people remember.",
-    body: "Cinematic, scroll-driven sites for real brands: motion, 3D and video, tuned to stay smooth on a phone.",
-    tools: ["Next.js", "React", "GSAP", "Tailwind CSS"],
-    video: "windows",
+    slug: "mobile",
+    label: "Mobile",
+    color: "#34d399",
+    tagline: "Built for the phone in your hand",
+    bullets: [...readora.highlights, "Mobile apps shipped to Google Play"],
+    intro: "An offline reading app and a business toolkit shipped to phones through Google Play.",
+    projects: [{ kind: "readora", data: readora }, { kind: "starz-mobile", data: starz }],
   },
 ];
 
-export const marquee = {
-  craft: ["Cinematic frontends", "Voice AI", "Multi-agent systems", "Mobile apps"],
-  self: ["Devang Gupta", "Software Engineer", "Mumbai", "Available now"],
-  close: ["Open to work", "Remote or on-site", "Let's talk"],
-} as const;
+export const frontendDetails: Record<string, { stack: string[]; highlights: string[] }> = {
+  brickell: { stack: ["JavaScript"], highlights: ["Interactive floor selection", "Residence details by floor"] },
+  vvgp: { stack: ["React", "Vite", "GSAP"], highlights: ["Looping architectural film"] },
+  bellavierre: { stack: ["React", "GSAP"], highlights: ["Property showcase for overseas investors"] },
+  altimate: { stack: ["React", "GSAP"], highlights: ["Interior design and fit-out portfolio"] },
+  moki: { stack: ["Three.js", "Gemini"], highlights: ["Scroll-driven motion", "Built-in Gemini assistant"] },
+  dayaar: { stack: ["React"], highlights: ["Interactive market data across six Mumbai zones"] },
+  "marie-chavez": { stack: ["Three.js"], highlights: ["Bilingual interface", "Scroll-driven storytelling"] },
+};
+
+export const timeline = [
+  {
+    year: 2026, when: "Oct 2026 – now", title: "Open to work", where: "Mumbai · remote or on-site",
+    bullets: ["Taking full-time roles and freelance builds."],
+  },
+  {
+    year: 2026, marker: "employee", when: "Jun 2026", title: "Employee of the Month", where: "STARZ AI", bullets: [],
+  },
+  {
+    year: 2026, when: "May – Sep 2026", title: "Application Developer", where: "STARZ AI, Mumbai",
+    bullets: [
+      "Shipped five AI products (Posts, Ads, Pages, Chats, Rank) and client CRM apps to Google Play with Flutter, Firebase and Cloud Run",
+      "Built a real-time AI calling agent (FastAPI, Gemini Live, Twilio) with Firestore lead tracking and WhatsApp follow-ups",
+      "Automated short-video production with FFmpeg, Whisper and Gemini, cutting turnaround from 10 to 7 minutes",
+    ],
+  },
+  {
+    year: 2026, marker: "hackathon", when: "Feb 2026", title: "2nd place, Techvanza 2026 Hackathon", where: "Usha Pravin Gandhi College", bullets: [],
+  },
+  {
+    year: 2025, marker: "branch", when: "Dec 2025 – Apr 2026", title: "Full Stack Developer Intern", where: "Inspiring Infosys (SellwellOne), Vasai",
+    bullets: ["E-commerce SaaS for Amazon sellers", "Amazon SP-API catalogue sync and order reconciliation"],
+  },
+  {
+    year: 2025, marker: "branch", when: "Jan – Jun 2025", title: "Full Stack Developer Intern", where: "Sparklog Ventures LLP, Bengaluru (remote)",
+    bullets: ["Next.js/React features on PostgreSQL, Supabase and MongoDB", "Code reviews, testing, deployments"],
+  },
+  {
+    year: 2023, when: "Jun 2023 – Jun 2026", title: "B.Sc. Information Technology", where: "Shree L. R. Tiwari College of Engineering, University of Mumbai", bullets: [],
+  },
+] as const;

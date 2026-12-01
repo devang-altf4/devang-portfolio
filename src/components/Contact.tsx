@@ -1,68 +1,40 @@
-import { profile } from "@/content/site";
+import { copy, profile } from "@/content/site";
+import DeployButton from "./DeployButton";
+import MumbaiClock from "./MumbaiClock";
+import Accent from "./Accent";
 
-/**
- * Quiet Floating Contact Finale (EDL `SAY HELLO` aesthetic).
- *
- * Sits cleanly in the lower third over the unobstructed twilight infinity
- * reflection pool horizon — zero card walls, zero cluttered footer bars.
- */
+const channels = [
+  { label: copy.contact.whatsapp, href: profile.whatsapp },
+  { label: copy.contact.email, href: profile.emailHref },
+  { label: copy.contact.resume, href: profile.resume },
+  { label: copy.contact.linkedin, href: profile.linkedin },
+  { label: copy.contact.github, href: profile.github },
+];
+
 export default function Contact() {
   return (
-    <section
-      id="contact"
-      aria-label="Contact"
-      className="relative z-10 flex h-[100svh] w-full flex-col items-center justify-end px-6 pb-[13svh] text-center"
-    >
-      <div className="flex flex-col items-center">
-        <h2 className="display chrome-text text-[clamp(1.65rem,4.2vw,2.6rem)] tracking-[0.32em]">
-          Say Hello
-        </h2>
-
-        <a
-          href={profile.emailHref}
-          className="mt-4 text-xs tracking-[0.2em] text-paper/90 uppercase transition-colors hover:text-amber sm:text-[13px]"
-        >
-          {profile.email}
-        </a>
-
-        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] tracking-[0.22em] text-muted uppercase">
-          <a
-            href={profile.resume}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-amber"
-          >
-            Résumé
-          </a>
-          <span aria-hidden className="text-purple/60">·</span>
-          <a
-            href={profile.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-amber"
-          >
-            LinkedIn
-          </a>
-          <span aria-hidden className="text-purple/60">·</span>
-          <a
-            href={profile.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition-colors hover:text-amber"
-          >
-            GitHub
-          </a>
+    <section id="contact" className="contact" aria-labelledby="contact-heading" data-turn>
+      <div className="shell contact-body">
+        <h2 className="display section-title" id="contact-heading"><Accent text={copy.contact.heading} /></h2>
+        <DeployButton />
+        <div className="contact-channels">
+          {channels.map(({ label, href }, index) => (
+            <a
+              className={`button${index === 0 ? " button-volt" : ""}`}
+              href={href} key={href} target={index === 1 ? undefined : "_blank"} rel={index === 1 ? undefined : "noreferrer"}
+            >
+              {label}<span aria-hidden="true">↗</span>
+            </a>
+          ))}
         </div>
-
-        <a
-          href={profile.whatsapp}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="pill-cta mt-7"
-        >
-          Start a conversation
-        </a>
       </div>
+      <footer className="contact-footer">
+        <div className="shell eyebrow">
+          <span><i className="status-dot" aria-hidden="true" />{copy.contact.status}</span>
+          <span aria-hidden="true">·</span><MumbaiClock /><span aria-hidden="true">·</span>
+          <span>{copy.contact.workMode}</span>
+        </div>
+      </footer>
     </section>
   );
 }

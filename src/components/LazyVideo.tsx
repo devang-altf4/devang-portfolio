@@ -23,23 +23,27 @@ export default function LazyVideo({
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let onScreen = false;
+    const syncPlayback = () => {
+      if (onScreen && !document.hidden && !reduced.matches) void v.play().catch(() => {});
+      else v.pause();
+    };
     const io = new IntersectionObserver(
       ([entry]) => {
-        onScreen = entry.isIntersecting;
-        if (onScreen) void v.play().catch(() => {});
-        else v.pause();
+        onScreen = entry.isIntersecting && entry.intersectionRatio >= 0.3;
+        syncPlayback();
       },
       { threshold: 0.3 }
     );
     io.observe(v);
-    const onVisible = () => {
-      if (!document.hidden && onScreen) void v.play().catch(() => {});
-    };
-    document.addEventListener("visibilitychange", onVisible);
+    document.addEventListener("visibilitychange", syncPlayback);
+    reduced.addEventListener("change", syncPlayback);
     return () => {
       io.disconnect();
-      document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("visibilitychange", syncPlayback);
+      reduced.removeEventListener("change", syncPlayback);
+      v.pause();
     };
   }, []);
 
