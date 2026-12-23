@@ -28,8 +28,15 @@ export const metadata: Metadata = {
   alternates: { canonical: profile.site },
 };
 
-/** Decides before the first paint whether this visit walks through the forest or reads the ordinary page. */
-const MODE = `(function(){var d=document.documentElement,q=new URLSearchParams(location.search);try{if(!q.has("still")&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.createElement("canvas").getContext("webgl2"))d.dataset.mode="walk"}catch(e){}})()`;
+/**
+ * Decides before the first paint whether this visit walks through the forest or reads the ordinary page. If the site's
+ * code has not woken up after ten seconds it goes back to the ordinary page: a visitor on a bad line still gets every word
+ * and link. Data savers and 2G get the ordinary page straight away.
+ */
+const MODE = `(function(){var d=document.documentElement,q=new URLSearchParams(location.search),n=navigator.connection||{};try{
+if(q.has("still")||n.saveData||/2g/.test(n.effectiveType||"")||matchMedia("(prefers-reduced-motion: reduce)").matches||!document.createElement("canvas").getContext("webgl2"))return;
+d.dataset.mode="walk";setTimeout(function(){if(!("awake" in d.dataset))d.dataset.mode="still"},10000)
+}catch(e){}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

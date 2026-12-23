@@ -13,6 +13,7 @@ import { COMMON, OUTPUT } from './glsl';
 import { bakeField, heightAt, POND, walk } from './land';
 import { clamp, mix, smooth } from './rng';
 import { feedLamps, type Pic } from './sets';
+import { grab } from './grab';
 import { BEATS, beats, cameraTrack, climb, CRANE, framed, NIGHT_SHOTS, placeAt, SHOTS, track, type Subject } from './story';
 
 export type WorldOptions = { tier: Tier; pictures: Pictures; onProgress?: (p: number) => void; ink: (g: CanvasRenderingContext2D, s: number) => void };
@@ -33,8 +34,7 @@ const VEIL_F = /* glsl */ `varying vec2 vUv; uniform float uK; void main(){
 `;
 
 export const bitmapTexture = async (url: string, o: { repeat?: boolean; srgb?: boolean; aniso?: number } = {}) => {
-  const blob = await (await fetch(url)).blob();
-  const bmp = await createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  const bmp = await createImageBitmap(await grab(url), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   const t = new THREE.Texture(bmp); t.flipY = false; t.colorSpace = o.srgb === false ? THREE.NoColorSpace : THREE.SRGBColorSpace;
   t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; if (o.repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = o.aniso ?? 4; t.needsUpdate = true; return t;
 };
@@ -140,7 +140,9 @@ export const createWorld = async (canvas: HTMLCanvasElement, opt: WorldOptions) 
   };
   /** Builds every shader and draws every place once, out of sight, so the walk never has to stop for it. */
   const warm = async (stops: number[], step: (p: number) => void) => {
-    gl.setRenderTarget(post ? post.target : null); await gl.compileAsync(scene, cam).catch(() => undefined); gl.setRenderTarget(null); step(0.3);
+    gl.setRenderTarget(post ? post.target : null); gl.compile(scene, cam); gl.setRenderTarget(null);
+    // the driver builds the shaders on its own threads: count the finished ones, so the fold lines keep moving meanwhile
+    for (const all = (gl.info.programs ?? []) as unknown as { isReady: () => boolean }[]; ;) { const n = all.filter((x) => x.isReady()).length; step((0.3 * n) / Math.max(1, all.length)); if (n >= all.length) break; await new Promise((r) => setTimeout(r, 16)); }
     for (const [i, s] of stops.entries()) { seek(s, 0); render(0); step(0.3 + (0.7 * (i + 1)) / stops.length); await new Promise((r) => setTimeout(r)); }
   };
   /** Milliseconds this device needs for one whole frame, waiting for the graphics chip to finish. */

@@ -7,7 +7,7 @@ import { drawResume, sheetFonts } from '@/content/resume-sheet';
 import { RESTS } from '@/world/story';
 import { pickTier } from './device';
 
-type Options = { canvas: HTMLCanvasElement; mist: HTMLElement; progress: (p: number) => void; drawn: Promise<void>; leave: () => void };
+type Options = { canvas: HTMLCanvasElement; mist: HTMLElement; progress: (p: number) => void; drawn: Promise<void>; leave: () => void; /** True once the visitor has been given the ordinary page after all. */ gone: () => boolean };
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const all = <T extends HTMLElement>(q: string, from: ParentNode = document) => [...from.querySelectorAll<T>(q)];
 
@@ -15,12 +15,13 @@ const all = <T extends HTMLElement>(q: string, from: ParentNode = document) => [
  * Joins the page to the forest. Scrolling is the ordinary scrolling of an ordinary page; its position becomes one
  * number, the story position S, and everything else (camera, light, which sheet is open) follows from S.
  */
-export const startWalk = async ({ canvas, mist, progress, drawn, leave }: Options): Promise<() => void> => {
+export const startWalk = async ({ canvas, mist, progress, drawn, leave, gone }: Options): Promise<() => void> => {
   const tier = pickTier(); if (!tier) throw new Error('No graphics chip');
   const root = document.documentElement, q = TIERS[tier], coarse = matchMedia('(pointer: coarse)').matches, off: (() => void)[] = [];
   const listen = <K extends keyof WindowEventMap>(t: EventTarget, k: K | string, f: (e: never) => void, o?: AddEventListenerOptions) => { t.addEventListener(k, f as EventListener, o); off.push(() => t.removeEventListener(k, f as EventListener, o)); };
 
   const world = await createWorld(canvas, { tier, pictures: PICTURES, ink: (g, s) => drawResume(g, s, sheetFonts()), onProgress: (p) => progress(p * 0.7) });
+  if (gone()) { world.dispose(); return () => {}; }
 
   // ---- size and sharpness
   let cw = 0, ch = 0, sharp = 1; const best = () => Math.min(devicePixelRatio || 1, q.dpr) * sharp;
@@ -150,7 +151,7 @@ export const startWalk = async ({ canvas, mist, progress, drawn, leave }: Option
   await world.warm([1.4, 2.4, 3.4, 4.4, 5.4, 6.4, 7.5, 8.7, s], (p) => progress(0.7 + p * 0.3));
   // a first guess at the sharpness this device can carry, before anyone sees a frame
   world.seek(s, 0); sharp = clamp(Math.sqrt((coarse ? 11 : 14.5) / Math.max(1, world.cost())), coarse ? 0.7 : 0.62, 1); if (sharp < 1) fit(); world.seek(s, 0); world.atOnce = false;
-  await drawn;
+  await drawn; if (gone()) { off.forEach((f) => f()); world.dispose(); return () => {}; }
   const params = new URLSearchParams(location.search), fresh = s < 0.1 && !params.has('quick'); if (fresh) { const r = mist.querySelector('.mist-sheet')!.getBoundingClientRect(); world.intro.px = r.width / ch; world.intro.t = -0.42; } else { veil = 1; hello(); }
   last = performance.now() / 1000; born = last; raf = requestAnimationFrame(frame); requestAnimationFrame(() => requestAnimationFrame(() => mist.classList.add('gone')));
 

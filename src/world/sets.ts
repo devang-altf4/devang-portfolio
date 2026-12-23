@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { COMMON, FOG, LAMPS, LIGHT, OUTPUT } from './glsl';
 import type { Uniforms } from './env';
+import { grab } from './grab';
 import { heightAt, POND, walk } from './land';
 import { boxes, put, rock, solid } from './solid';
 import { clamp, mix, smooth } from './rng';
@@ -40,11 +41,11 @@ export const createPictures = (shared: Uniforms, maps: Maps, defines: Defs) => {
   const load = async (it: Pic) => {
     it.state = 1;
     try {
-      const bmp = await createImageBitmap(await (await fetch(it.image)).blob(), { imageOrientation: 'flipY', colorSpaceConversion: 'none' });
+      const bmp = await createImageBitmap(await grab(it.image), { imageOrientation: 'flipY', colorSpaceConversion: 'none' });
       const t = new THREE.Texture(bmp); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; fit(it, bmp.width / bmp.height); it.next = t;
       const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d')!; x.drawImage(bmp, 0, 0, 4, 4); const d = x.getImageData(0, 0, 4, 4).data; let r = 0, g = 0, b = 0; for (let i = 0; i < 64; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
       it.tone.setRGB(r / 4080, g / 4080, b / 4080, THREE.SRGBColorSpace); const m = Math.max(it.tone.r, it.tone.g, it.tone.b, 0.05); it.tone.multiplyScalar(0.85 / m).lerp(new THREE.Color(0.85, 0.78, 0.7), 0.3);
-    } catch { it.state = 0; }
+    } catch { it.state = 0; it.rest = performance.now() + 8000; }
   };
   const video = (it: Pic, on: boolean) => {
     if (!it.video) return;
@@ -61,7 +62,7 @@ export const createPictures = (shared: Uniforms, maps: Maps, defines: Defs) => {
       // one picture at a time: fetch the nearest missing one, and hand at most one finished picture to the chip per beat
       const p = new THREE.Vector3(); let near: Pic | null = null, best = 1e9; gap -= dt;
       const done = gap <= 0 ? list.find((x) => x.next && x.state === 1) : undefined; if (done) { this.upload(done.next!); done.u.uMap.value = done.next!; done.next = undefined; done.state = 2; gap = 0.09; }
-      for (const it of list) { if (it.state !== 0) continue; const d = it.want ? 0 : it.mesh.getWorldPosition(p).distanceTo(cam); if (d < best) { best = d; near = it; } }
+      const now = performance.now(); for (const it of list) { if (it.state !== 0 || (it.rest ?? 0) > now) continue; const d = it.want ? 0 : it.mesh.getWorldPosition(p).distanceTo(cam); if (d < best) { best = d; near = it; } }
       if (near && (best < 70 || this.ahead) && list.filter((x) => x.state === 1).length < (best < 40 ? 3 : 1)) void load(near);
       for (const it of list) {
         const has = it.u.uHas, hv = it.u.uHasV; has.value += ((it.state === 2 ? 1 : 0) - has.value) * Math.min(1, dt * 3);
@@ -71,7 +72,7 @@ export const createPictures = (shared: Uniforms, maps: Maps, defines: Defs) => {
     },
   };
 };
-export type Pic = Picture & { mesh: THREE.Mesh; u: Uniforms; w: number; h: number; state: 0 | 1 | 2; tone: THREE.Color; want: boolean; playing: boolean; el?: HTMLVideoElement; vt?: THREE.VideoTexture; hover?: boolean; next?: THREE.Texture };
+export type Pic = Picture & { mesh: THREE.Mesh; u: Uniforms; w: number; h: number; state: 0 | 1 | 2; tone: THREE.Color; want: boolean; playing: boolean; el?: HTMLVideoElement; vt?: THREE.VideoTexture; hover?: boolean; next?: THREE.Texture; /** After a failed download: not before this moment again. */ rest?: number };
 
 // ---------------------------------------------------------------- folding screens
 export type FoldingScreen = { group: THREE.Group; pics: Pic[]; open: (o: number, stagger?: number) => void; width: number; centers: THREE.Vector3[]; normals: THREE.Vector3[] };
