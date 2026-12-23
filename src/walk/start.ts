@@ -5,7 +5,7 @@ import { PICTURES } from '@/content/pictures';
 import { calling, REST, sites } from '@/content/walk';
 import { drawResume, sheetFonts } from '@/content/resume-sheet';
 import { RESTS } from '@/world/story';
-import { pickTier } from './device';
+import { isPhone, pickTier } from './device';
 
 type Options = { canvas: HTMLCanvasElement; mist: HTMLElement; progress: (p: number) => void; drawn: Promise<void>; leave: () => void; /** True once the visitor has been given the ordinary page after all. */ gone: () => boolean };
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -20,7 +20,7 @@ export const startWalk = async ({ canvas, mist, progress, drawn, leave, gone }: 
   const root = document.documentElement, q = TIERS[tier], coarse = matchMedia('(pointer: coarse)').matches, off: (() => void)[] = [];
   const listen = <K extends keyof WindowEventMap>(t: EventTarget, k: K | string, f: (e: never) => void, o?: AddEventListenerOptions) => { t.addEventListener(k, f as EventListener, o); off.push(() => t.removeEventListener(k, f as EventListener, o)); };
 
-  const world = await createWorld(canvas, { tier, pictures: PICTURES, ink: (g, s) => drawResume(g, s, sheetFonts()), onProgress: (p) => progress(p * 0.7) });
+  const world = await createWorld(canvas, { tier, small: isPhone(), pictures: PICTURES, ink: (g, s) => drawResume(g, s, sheetFonts()), onProgress: (p) => progress(p * 0.7) });
   if (gone()) { world.dispose(); return () => {}; }
 
   // ---- size and sharpness

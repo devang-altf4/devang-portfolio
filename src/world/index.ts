@@ -16,7 +16,7 @@ import { feedLamps, type Pic } from './sets';
 import { grab } from './grab';
 import { BEATS, beats, cameraTrack, climb, CRANE, framed, NIGHT_SHOTS, placeAt, SHOTS, track, type Subject } from './story';
 
-export type WorldOptions = { tier: Tier; pictures: Pictures; onProgress?: (p: number) => void; ink: (g: CanvasRenderingContext2D, s: number) => void };
+export type WorldOptions = { tier: Tier; small?: boolean; pictures: Pictures; onProgress?: (p: number) => void; ink: (g: CanvasRenderingContext2D, s: number) => void };
 
 const FILES = { blossom: 'blossom', petals: 'petals', bark: 'bark', grass: 'grass', path: 'path', carpet: 'petal-carpet', paper: 'paper', wood: 'wood', stone: 'stone', cloud1: 'cloud-1', cloud2: 'cloud-2', mountains: 'mountains', moon: 'moon', branch1: 'branch-1', branch2: 'branch-2' } as const;
 type Tex = Record<keyof typeof FILES, THREE.Texture>;
@@ -44,7 +44,7 @@ export const createWorld = async (canvas: HTMLCanvasElement, opt: WorldOptions) 
   const gl = new THREE.WebGLRenderer({ canvas, antialias: direct, alpha: false, stencil: false, powerPreference: 'high-performance' });
   gl.setPixelRatio(1); gl.autoClear = true; gl.info.autoReset = false; gl.setClearColor(0xf6efe9, 1);
   let done = 0; const keys = Object.keys(FILES) as (keyof typeof FILES)[], tiled = new Set(['bark', 'grass', 'path', 'carpet', 'paper', 'wood', 'stone']);
-  const tex = Object.fromEntries(await Promise.all(keys.map(async (k) => { const t = await bitmapTexture(`/world/${FILES[k]}.webp`, { repeat: tiled.has(k), srgb: k !== 'paper', aniso: q.aniso }); opt.onProgress?.(++done / keys.length); return [k, t] as const; }))) as Tex;
+  const tex = Object.fromEntries(await Promise.all(keys.map(async (k) => { const t = await bitmapTexture(`/world/${opt.small ? 's/' : ''}${FILES[k]}.webp`, { repeat: tiled.has(k), srgb: k !== 'paper', aniso: q.aniso }); opt.onProgress?.(++done / keys.length); return [k, t] as const; }))) as Tex;
 
   const env = createEnv(), shared: Uniforms = env.u, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, 0.12, 600);
   const plants = plantForest(), field = bakeField(plants);

@@ -14,3 +14,6 @@ export const pickTier = (): Tier | null => {
   if (/nvidia|geforce|quadro|rtx|radeon rx|radeon pro|apple m\d|apple gpu|arc\b/i.test(name)) return 'high';
   return 'mid';
 };
+
+/** A phone in the hand: it gets the half-size textures. Tablets and small laptops draw far more pixels and keep the full ones. */
+export const isPhone = (): boolean => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
