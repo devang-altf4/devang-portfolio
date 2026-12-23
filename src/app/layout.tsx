@@ -1,32 +1,21 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { copy, profile } from "@/content/site";
-import SmoothScroll from "@/components/SmoothScroll";
-import Nav from "@/components/Nav";
 import "./globals.css";
 
 /*
- * League Spartan + Manrope (the pair Devang shipped on mokisystems.us), the
- * Instrument Serif italic accent and Chakra Petch for terminal labels.
- *
- * The latin woff2 files live in src/fonts rather than coming from Google at
- * build time: Google Fonts once served Vercel's builders a file URL without an
- * extension, which next/font/google can't parse, and the deploy failed. Local
- * files make every build independent of Google. The two variable fonts cover
- * their full weight range in one file each.
+ * Dela Gothic One for anything big, Zen Kaku Gothic New for anything you read. Both are Latin subsets kept in
+ * src/fonts: the build must never depend on Google Fonts answering (it once broke a deploy).
  */
-// Registered as 700–900, as the Google version was: the 500 the CSS asks for
-// then renders at 700, which is the weight Devang approved.
-const spartan = localFont({ src: "../fonts/league-spartan-variable.woff2", weight: "700 900", variable: "--font-spartan" });
-const serif = localFont({ src: "../fonts/instrument-serif-400-italic.woff2", weight: "400", style: "italic", variable: "--font-instrument" });
-const manrope = localFont({ src: "../fonts/manrope-variable.woff2", weight: "200 800", variable: "--font-manrope" });
-const chakra = localFont({
+const display = localFont({ src: "../fonts/DelaGothicOne.woff2", weight: "400", variable: "--font-display", display: "swap" });
+const body = localFont({
   src: [
-    { path: "../fonts/chakra-petch-400.woff2", weight: "400" },
-    { path: "../fonts/chakra-petch-500.woff2", weight: "500" },
-    { path: "../fonts/chakra-petch-600.woff2", weight: "600" },
+    { path: "../fonts/ZenKaku-400.woff2", weight: "400" },
+    { path: "../fonts/ZenKaku-500.woff2", weight: "500" },
+    { path: "../fonts/ZenKaku-700.woff2", weight: "700" },
   ],
-  variable: "--font-chakra",
+  variable: "--font-body",
+  display: "swap",
 });
 const title = `${profile.name} — ${profile.role}`;
 
@@ -39,15 +28,14 @@ export const metadata: Metadata = {
   alternates: { canonical: profile.site },
 };
 
+/** Decides before the first paint whether this visit walks through the forest or reads the ordinary page. */
+const MODE = `(function(){var d=document.documentElement,q=new URLSearchParams(location.search);try{if(!q.has("still")&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.createElement("canvas").getContext("webgl2"))d.dataset.mode="walk"}catch(e){}})()`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${spartan.variable} ${serif.variable} ${manrope.variable} ${chakra.variable}`}>
-      <body>
-        <SmoothScroll>
-          <Nav />
-          {children}
-        </SmoothScroll>
-      </body>
+    <html lang="en" data-mode="still" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: MODE }} /></head>
+      <body>{children}</body>
     </html>
   );
 }

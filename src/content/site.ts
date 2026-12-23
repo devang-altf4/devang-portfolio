@@ -1,6 +1,6 @@
 /**
- * Every word and link on the site lives here, in the order the page shows it.
- * No invented metrics — only real product behavior, links, and captures.
+ * Every fact and link on the site lives here. How it is phrased along the walk is in walk.ts.
+ * No invented metrics: only real product behavior, links and captures.
  */
 
 export const profile = {
@@ -18,22 +18,9 @@ export const profile = {
   site: "https://devangbuilds.me",
 } as const;
 
-export interface Redaction {
-  top: string;
-  left: string;
-  width: string;
-  height: string;
-}
-
 export interface CaseStep {
   title: string;
   body: string;
-  image: string;
-  alt: string;
-  /** "w/h", used to size the frame without cropping the screenshot. */
-  aspect: string;
-  /** Solid panels over customer data in the screenshot. */
-  redactions?: Redaction[];
 }
 
 export interface CaseHighlight {
@@ -47,8 +34,6 @@ export interface CaseStudy {
   name: string;
   kicker: string;
   summary: string;
-  /** Project preview image. */
-  thumb: string;
   /** One extra line under the summary. */
   extra?: string;
   /** Optional system highlights for the release changelog. */
@@ -66,7 +51,6 @@ export const caseStudies: CaseStudy[] = [
     kicker: "Flagship · multi-agent growth platform",
     summary:
       "Three coordinated AI agents that rank a business on Google, build its landing pages and answer its customers — from one app.",
-    thumb: "/assets/starz-ai-rank.png",
     extra: "AI Rank, AI Pages and AI Chats. Built the mobile client and shipped it to Google Play.",
     stack: ["React Native", "Next.js", "Python", "FastAPI", "Meta Graph API", "Tailwind CSS"],
     links: [
@@ -80,31 +64,18 @@ export const caseStudies: CaseStudy[] = [
       {
         title: "Local search, audited",
         body: "Scores Google Business Profile health, tracks local visibility and generates the keyword changes that move a listing up the map pack.",
-        image: "/assets/starz-ai-rank.png",
-        alt: "STARZ AI Rank dashboard with profile score and keyword audit",
-        aspect: "1920/1363",
       },
       {
         title: "Three agents, one mobile app",
         body: "Built the mobile client and shipped it to Google Play, with every agent reporting into one shared workspace.",
-        image: "/assets/starz-app-overview.jpg",
-        alt: "STARZ mobile app showing its AI agents",
-        aspect: "9/20",
       },
       {
         title: "Landing pages, generated",
         body: "Turns a business profile into a conversion-focused landing page with lead capture, previewed live before it publishes.",
-        image: "/assets/starz-ai-pages.png",
-        alt: "STARZ AI Pages generator with a landing page preview",
-        aspect: "1920/1064",
       },
       {
         title: "Every conversation answered",
         body: "Replies to WhatsApp messages and Google reviews automatically, and scores each lead across both channels.",
-        image: "/assets/starz-ai-chats.png",
-        alt: "STARZ conversation console with a WhatsApp thread and lead score",
-        aspect: "1672/941",
-        redactions: [{ top: "68%", left: "78%", width: "21%", height: "24%" }],
       },
     ],
   },
@@ -115,7 +86,6 @@ export const caseStudies: CaseStudy[] = [
     kicker: "Automotive CRM · WhatsApp AI & delivery pipeline",
     summary:
       "End-to-end enquiry-to-handover system for a UAE showroom: instant WhatsApp car welcome, Hot/Warm/Cold auto-scoring, round-robin executive alerts with a 15-minute SLA timer, multilingual AI test-drive booking, and a 5-step post-sale delivery board.",
-    thumb: "/media/work/kandy-cars.jpg",
     extra:
       "9-step automated pipeline from kandycars.vercel.app enquiry -> WhatsApp AI assistant (English, Hindi & Hinglish) -> Day 1 & Day 3 reminders -> Sales & Delivery teams.",
     highlights: [
@@ -149,16 +119,10 @@ export const caseStudies: CaseStudy[] = [
       {
         title: "Showroom website & instant enquiry",
         body: "Buyers browse American muscle stock in Sharjah, pick a vehicle or request a model with their AED budget, and immediately receive a WhatsApp message with the car photo and details.",
-        image: "/media/work/kandy-cars.jpg",
-        alt: "Kandy Cars UAE showroom website",
-        aspect: "1280/800",
       },
       {
         title: "One board: Pipeline, SLA & Delivery",
         body: "Every enquiry lands on the CRM board scored Hot, Warm, or Cold, assigns a sales executive with a 15-minute call-back timer, tracks New → Sold, and launches a 5-step delivery checklist upon sale.",
-        image: "/media/work/kandy-crm.jpg",
-        alt: "Kandy Cars CRM board sign-in and workflow overview",
-        aspect: "1280/800",
       },
     ],
   },
@@ -169,7 +133,6 @@ export const caseStudies: CaseStudy[] = [
     kicker: "Real-time voice AI",
     summary:
       "An outbound voice agent that calls leads, learns what their business needs and books a strategy call — and you can talk to it live.",
-    thumb: "/assets/ai-calling-agent-live.webp",
     stack: ["FastAPI", "Python", "Twilio", "Pipecat", "Gemini Live", "WebSockets"],
     links: [
       {
@@ -181,23 +144,14 @@ export const caseStudies: CaseStudy[] = [
       {
         title: "A live call, from the browser",
         body: "Speech-to-speech conversation in natural Hinglish, streamed full-duplex between the browser, Twilio and Gemini Live over WebSockets.",
-        image: "/assets/ai-calling-agent-live.webp",
-        alt: "AI Calling Agent workspace with the live voice demo",
-        aspect: "1860/1125",
       },
       {
         title: "A list becomes a call queue",
         body: "Upload a CSV of leads and the agent works through them, one outbound call at a time.",
-        image: "/assets/ai-calling-agent-live.webp",
-        alt: "Campaign lead upload in the AI Calling Agent",
-        aspect: "1860/1125",
       },
       {
         title: "Every call, written back",
         body: "Each call's business, need, interest and meeting booking lands in the pipeline automatically.",
-        image: "/assets/ai-calling-agent-live.webp",
-        alt: "Lead pipeline table in the AI Calling Agent",
-        aspect: "1860/1125",
       },
     ],
   },
@@ -251,7 +205,7 @@ export const frontendWork: FrontendWork[] = [
     index: "04",
     name: "Altimate",
     kicker: "Luxury Interiors",
-    line: "Luxury interior design and fit-out for villas across Dubai.",
+    line: "Luxury interior design and fit-\u2060out for villas across Dubai.",
     url: "https://altimate-demo.vercel.app/",
     preview: "/media/work/altimate.mp4",
     poster: "/media/work/altimate.jpg",
@@ -301,157 +255,7 @@ export const readora = {
 
 export const copy = {
   description: "Devang Gupta, software engineer in Mumbai. AI agents, real-time voice, mobile apps and the web.",
-  nav: { label: "Primary navigation", pipeline: "Pipeline", log: "Log", contact: "Contact", resume: "Résumé ↗" },
-  location: { city: "Mumbai", timezone: "Asia/Kolkata", timeLabel: "Local time in Mumbai" },
-  hero: {
-    heading: "Devang Gupta",
-    status: "AVAILABLE NOW · MUMBAI",
-    /** Real numbers from the résumé; nothing here is invented. */
-    proof: [
-      { value: "1", label: "app shipped to the Google Play Store" },
-      { value: "<600 ms", label: "voice-agent response, down from 3.8 s" },
-      { value: "Jun ’26", label: "Employee of the Month, STARZ AI" },
-    ],
-    proofLabel: "Highlights",
-    lead: "Software engineer. I ship AI agents, real-time voice, mobile apps and the web — remote or on‑site.",
-    action: "Hire me →",
-    scroll: "SCROLL TO FOLLOW THE CURRENT ↓",
-    loading: "Initializing pipeline",
-    terminal: ["$ git push origin main", "✓ build passed", "✓ deployed devangbuilds.me"],
-  },
-  /** The scroll-played film between the hero and the pipeline. */
-  reel: {
-    label: "How I build",
-    idea: "Got an *idea?*",
-    wireframe: "First, a rough *wireframe.*",
-    designed: "Every screen, *fully designed.*",
-    wired: "Wired up, *end to end.*",
-    nodes: ["App", "API", "AI agent", "Database"],
-    steps: ["Idea.", "Design.", "Build.", "Ship."],
-    handoff: "Here's what I've *shipped.*",
-  },
-  pipeline: {
-    heading: "Follow the *current.*",
-    subheading: "Four modules. Every one shipped.",
-    open: "Open module →",
-    modulesLabel: "Pipeline modules",
-    projects: "Projects",
-  },
-  work: {
-    back: "← Back to the pipeline",
-    next: "Next module →",
-    liveSite: "Live site",
-    source: "Source",
-    mobileKicker: "Mobile · offline reading",
-    starzMobileKicker: "Mobile · AI business toolkit",
-    starzMobileHighlights: ["Built the mobile client and shipped it to Google Play.", "AI Rank, AI Pages and AI Chats report into one shared workspace."],
-    footage: "Readora reading and library preview",
-    shipped: "SHIPPED",
-    live: "LIVE",
-    changelog: "changelog",
-    dependencies: "dependencies:",
-    browser: "Website preview",
-  },
-  career: {
-    heading: "git log --career",
-    head: "HEAD -> main · open to work",
-    employeeTag: "tag: employee-of-the-month",
-    hackathonTag: "tag: techvanza-2nd",
-  },
-  contact: {
-    heading: "Ready to ship something *together?*",
-    deploy: "DEPLOY",
-    hold: "Press and hold",
-    touch: "Tap to deploy",
-    deployed: "✓ Deployed. Pick a channel:",
-    whatsapp: "WhatsApp",
-    email: "Email",
-    resume: "Résumé",
-    linkedin: "LinkedIn",
-    github: "GitHub",
-    status: "build passing · available now",
-    workMode: "remote or on-site",
-  },
 } as const;
-
-export const anchors = { top: "#top", pipeline: "#pipeline", log: "#log", contact: "#contact" } as const;
-
-export const routes = {
-  top: `/${anchors.top}`,
-  pipeline: `/${anchors.pipeline}`,
-  log: `/${anchors.log}`,
-  contact: `/${anchors.contact}`,
-  work: (slug: string) => `/work/${slug}`,
-  module: (slug: ModuleSlug) => `/${anchors.pipeline}?m=${slug}`,
-} as const;
-export const media = {
-  portrait: { webp: "/media/devang-cutout.webp", png: "/media/devang-cutout.png", alt: profile.name },
-  readoraPoster: "/media/readora-poster.jpg",
-} as const;
-
-export type ModuleSlug = "ai" | "voice" | "frontend" | "mobile";
-export type ModuleProject =
-  | { kind: "case"; data: CaseStudy }
-  | { kind: "frontend"; data: FrontendWork }
-  | { kind: "readora"; data: typeof readora }
-  | { kind: "starz-mobile"; data: CaseStudy };
-
-export interface Module {
-  slug: ModuleSlug;
-  label: string;
-  color: string;
-  tagline: string;
-  bullets: string[];
-  intro: string;
-  projects: ModuleProject[];
-}
-
-function getCase(id: CaseStudy["id"]): CaseStudy {
-  const study = caseStudies.find((project) => project.id === id);
-  if (!study) throw new Error(`Missing case study: ${id}`);
-  return study;
-}
-
-const starz = getCase("starz");
-
-export const modules: Module[] = [
-  {
-    slug: "ai",
-    label: "AI Products",
-    color: "#facc15",
-    tagline: "From first enquiry to handover",
-    bullets: ["Multi-agent business tools", "Google Business Profile audits", "Landing-page generation", "WhatsApp lead scoring and test-drive booking"],
-    intro: "Two systems that take work off a team’s plate, from growing a business on Google to getting a buyer into the showroom.",
-    projects: [{ kind: "case", data: starz }, { kind: "case", data: getCase("kandy") }],
-  },
-  {
-    slug: "voice",
-    label: "Voice AI",
-    color: "#a78bfa",
-    tagline: "Real time, real calls",
-    bullets: ["Twilio, Pipecat and Gemini Live", "Hinglish conversation", "VAD interruption handling", "CSV lead queues", "WhatsApp follow-ups"],
-    intro: "A live calling agent that can hold a Hinglish conversation, handle interruptions and book the next call.",
-    projects: [{ kind: "case", data: getCase("calling") }],
-  },
-  {
-    slug: "frontend",
-    label: "Frontend",
-    color: "#22d3ee",
-    tagline: "Places you can explore",
-    bullets: ["3D real estate exploration", "Scroll-driven motion", "Editorial typography and film", "Interactive property data", "Bilingual experiences"],
-    intro: "Seven websites across real estate, design, automation and law, with motion and interaction shaped around each subject.",
-    projects: frontendWork.map((data) => ({ kind: "frontend", data })),
-  },
-  {
-    slug: "mobile",
-    label: "Mobile",
-    color: "#34d399",
-    tagline: "Built for the phone in your hand",
-    bullets: [...readora.highlights, "Mobile apps shipped to Google Play"],
-    intro: "An offline reading app and a business toolkit shipped to phones through Google Play.",
-    projects: [{ kind: "readora", data: readora }, { kind: "starz-mobile", data: starz }],
-  },
-];
 
 export const frontendDetails: Record<string, { stack: string[]; highlights: string[] }> = {
   brickell: { stack: ["JavaScript"], highlights: ["Interactive floor selection", "Residence details by floor"] },
@@ -474,7 +278,7 @@ export const timeline = [
   {
     year: 2026, when: "May – Sep 2026", title: "Application Developer", where: "STARZ AI, Mumbai",
     bullets: [
-      "Shipped five AI products (Posts, Ads, Pages, Chats, Rank) and client CRM apps to Google Play with Flutter, Firebase and Cloud Run",
+      "Shipped one app with five AI products in it (Posts, Ads, Pages, Chats, Rank) to Google Play and built client CRM apps, with Flutter, Firebase and Cloud Run",
       "Built a real-time AI calling agent (FastAPI, Gemini Live, Twilio) with Firestore lead tracking and WhatsApp follow-ups",
       "Automated short-video production with FFmpeg, Whisper and Gemini, cutting turnaround from 10 to 7 minutes",
     ],
